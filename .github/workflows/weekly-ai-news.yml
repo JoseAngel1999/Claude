@@ -1,0 +1,28 @@
+name: Resumen IA Semanal
+
+on:
+  schedule:
+    # Cada domingo a las 10:00 UTC
+    - cron: "0 10 * * 0"
+  workflow_dispatch: # Permite ejecución manual desde GitHub
+
+jobs:
+  ai-news-summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Ejecutar resumen semanal de IA
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude \
+            --print \
+            --dangerously-skip-permissions \
+            "$(cat weekly-ai-news-prompt.md)"

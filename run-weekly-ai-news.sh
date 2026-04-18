@@ -1,0 +1,21 @@
+#!/bin/bash
+# Resumen semanal de IA — ejecutado automaticamente cada domingo a las 10:00
+# Cron: 0 10 * * 0 /home/user/Claude/run-weekly-ai-news.sh
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROMPT_FILE="$SCRIPT_DIR/weekly-ai-news-prompt.md"
+LOG_FILE="$SCRIPT_DIR/logs/weekly-ai-news-$(date +%Y-%m-%d).log"
+
+mkdir -p "$SCRIPT_DIR/logs"
+
+echo "[$(date)] Iniciando resumen semanal de IA..." | tee -a "$LOG_FILE"
+
+claude \
+  --print \
+  --dangerously-skip-permissions \
+  "$(cat "$PROMPT_FILE")" \
+  >> "$LOG_FILE" 2>&1
+
+echo "[$(date)] Tarea completada." | tee -a "$LOG_FILE"
