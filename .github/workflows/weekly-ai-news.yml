@@ -18,9 +18,40 @@ jobs:
       - name: Instalar Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
 
+      - name: Configurar MCP servers (Notion + Gmail)
+        run: |
+          mkdir -p ~/.claude
+          cat > ~/.claude/claude_mcp_config.json << 'EOF'
+          {
+            "mcpServers": {
+              "notion": {
+                "command": "npx",
+                "args": ["-y", "@notionhq/notion-mcp-server"],
+                "env": {
+                  "OPENAPI_MCP_HEADERS": "{\"Authorization\": \"Bearer $NOTION_TOKEN\", \"Notion-Version\": \"2022-06-28\"}"
+                }
+              },
+              "gmail": {
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-gmail"],
+                "env": {
+                  "GMAIL_CREDENTIALS": "$GMAIL_CREDENTIALS_JSON"
+                }
+              }
+            }
+          }
+          EOF
+          # Sustituir variables de entorno en la config
+          sed -i "s|\$NOTION_TOKEN|$NOTION_TOKEN|g" ~/.claude/claude_mcp_config.json
+          sed -i "s|\$GMAIL_CREDENTIALS_JSON|$GMAIL_CREDENTIALS_JSON|g" ~/.claude/claude_mcp_config.json
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GMAIL_CREDENTIALS_JSON: ${{ secrets.GMAIL_CREDENTIALS_JSON }}
+
       - name: Ejecutar resumen semanal de IA
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: |
           claude \
             --print \
