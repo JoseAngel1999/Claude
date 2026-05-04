@@ -4,18 +4,30 @@
 
 set -euo pipefail
 
+CLAUDE_BIN="/opt/node22/bin/claude"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMPT_FILE="$SCRIPT_DIR/weekly-ai-news-prompt.md"
-LOG_FILE="$SCRIPT_DIR/logs/weekly-ai-news-$(date +%Y-%m-%d).log"
+LOG_DIR="$SCRIPT_DIR/logs"
+LOG_FILE="$LOG_DIR/weekly-ai-news-$(date +%Y-%m-%d).log"
 
-mkdir -p "$SCRIPT_DIR/logs"
+mkdir -p "$LOG_DIR"
 
-echo "[$(date)] Iniciando resumen semanal de IA..." | tee -a "$LOG_FILE"
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Iniciando resumen semanal de IA..." | tee -a "$LOG_FILE"
 
-claude \
+if [ ! -f "$CLAUDE_BIN" ]; then
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: Claude CLI no encontrado en $CLAUDE_BIN" | tee -a "$LOG_FILE"
+  exit 1
+fi
+
+if [ ! -f "$PROMPT_FILE" ]; then
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: Prompt file no encontrado en $PROMPT_FILE" | tee -a "$LOG_FILE"
+  exit 1
+fi
+
+"$CLAUDE_BIN" \
   --print \
   --dangerously-skip-permissions \
   "$(cat "$PROMPT_FILE")" \
-  >> "$LOG_FILE" 2>&1
+  2>&1 | tee -a "$LOG_FILE"
 
-echo "[$(date)] Tarea completada." | tee -a "$LOG_FILE"
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Tarea completada." | tee -a "$LOG_FILE"

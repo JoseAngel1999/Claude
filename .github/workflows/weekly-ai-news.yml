@@ -4,7 +4,13 @@ on:
   schedule:
     # Cada domingo a las 10:00 UTC
     - cron: "0 10 * * 0"
-  workflow_dispatch: # Permite ejecución manual desde GitHub
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Ejecutar sin guardar en Notion ni Gmail (solo muestra output)"
+        required: false
+        default: "false"
+        type: boolean
 
 jobs:
   ai-news-summary:
@@ -15,14 +21,57 @@ jobs:
       - name: Checkout repositorio
         uses: actions/checkout@v4
 
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Instalar Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
+
+      - name: Configurar MCP servers (Notion + Gmail)
+        run: |
+          mkdir -p .claude
+          cat > .claude/settings.json << 'EOF'
+          {
+            "mcpServers": {
+              "Notion": {
+                "command": "npx",
+                "args": ["-y", "@notionhq/notion-mcp-server"],
+                "env": {
+                  "OPENAPI_MCP_HEADERS": "{\"Authorization\": \"Bearer $NOTION_TOKEN\", \"Notion-Version\": \"2022-06-28\"}"
+                }
+              },
+              "Gmail": {
+                "command": "npx",
+                "args": ["-y", "@gptscript-ai/gmail-mcp-server"],
+                "env": {
+                  "GMAIL_CREDENTIALS": "$GMAIL_CREDENTIALS_JSON"
+                }
+              }
+            }
+          }
+          EOF
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GMAIL_CREDENTIALS_JSON: ${{ secrets.GMAIL_CREDENTIALS_JSON }}
 
       - name: Ejecutar resumen semanal de IA
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GMAIL_CREDENTIALS_JSON: ${{ secrets.GMAIL_CREDENTIALS_JSON }}
         run: |
           claude \
             --print \
             --dangerously-skip-permissions \
             "$(cat weekly-ai-news-prompt.md)"
+
+      - name: Guardar log de ejecución
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-ai-news-log-${{ github.run_id }}
+          path: "*.log"
+          if-no-files-found: ignore
+          retention-days: 30
