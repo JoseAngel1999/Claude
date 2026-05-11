@@ -12,10 +12,15 @@ mkdir -p "$SCRIPT_DIR/logs"
 
 echo "[$(date)] Iniciando resumen semanal de IA..." | tee -a "$LOG_FILE"
 
+TODAY="$(date '+%d de %B de %Y')"
+FULL_PROMPT="Hoy es domingo ${TODAY}.
+
+$(cat "$PROMPT_FILE")"
+
 claude \
   --print \
   --dangerously-skip-permissions \
-  "$(cat "$PROMPT_FILE")" \
+  "$FULL_PROMPT" \
   >> "$LOG_FILE" 2>&1
 
 echo "[$(date)] Tarea completada." | tee -a "$LOG_FILE"

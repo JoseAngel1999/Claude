@@ -1,6 +1,6 @@
 # Tarea: Resumen semanal de Inteligencia Artificial
 
-Hoy es domingo. Ejecuta los siguientes pasos en orden:
+Ejecuta los siguientes pasos en orden sin pedir confirmación en ningún momento:
 
 ## Paso 1 — Buscar noticias
 Busca en la web las 5 noticias más relevantes sobre Inteligencia Artificial de los últimos 7 días.
@@ -24,4 +24,4 @@ Crea un borrador de email en Gmail con:
 - Formato newsletter profesional con las 5 noticias
 - Saludo inicial y cierre breve
 
-Ejecuta todos los pasos sin pedir confirmación.
+Usa el tono profesional pero fácil de entender en todo momento. No pidas confirmación en ningún paso.
